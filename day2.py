@@ -28,6 +28,7 @@ def companies_by_industry(companies, industry):
             industry_companies.append(company["name"])
     return industry_companies
 
-print(find_company(companies, "ibm"))
-print(find_company(companies, "Netflix"))
-print(companies_by_industry(companies, "E-COMMERCe"))
+if __name__ == "__main__":
+    print(find_company(companies, "ibm"))
+    print(find_company(companies, "Netflix"))
+    print(companies_by_industry(companies, "E-COMMERCe"))

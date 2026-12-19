@@ -1,0 +1,27 @@
+[
+  {
+    "name": "IBM",
+    "industry": "Technology",
+    "employees": 400892
+  },
+  {
+    "name": "Amazon",
+    "industry": "E-commerce",
+    "employees": 785064
+  },
+  {
+    "name": "Microsoft",
+    "industry": "Technology",
+    "employees": 293460
+  },
+  {
+    "name": "Ubisoft",
+    "industry": "Gaming",
+    "employees": 916615
+  },
+  {
+    "name": "Apple",
+    "industry": "Technology",
+    "employees": 751052
+  }
+]
