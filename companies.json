@@ -2,26 +2,26 @@
   {
     "name": "IBM",
     "industry": "Technology",
-    "employees": 400892
+    "employees": 865012
   },
   {
     "name": "Amazon",
     "industry": "E-commerce",
-    "employees": 785064
+    "employees": 945300
   },
   {
     "name": "Microsoft",
     "industry": "Technology",
-    "employees": 293460
+    "employees": 450476
   },
   {
     "name": "Ubisoft",
     "industry": "Gaming",
-    "employees": 916615
+    "employees": 630997
   },
   {
     "name": "Apple",
     "industry": "Technology",
-    "employees": 751052
+    "employees": 383659
   }
 ]
