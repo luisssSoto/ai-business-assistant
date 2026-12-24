@@ -1,5 +1,4 @@
 .venv/
 __pycache__/
 *.db
-bad_companies.json
 .pytest_cache/

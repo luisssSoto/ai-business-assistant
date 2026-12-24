@@ -1,5 +1,5 @@
-from day7 import Company
-from day8 import load_companies
+from exercises.day7 import Company
+from exercises.day8 import load_companies
 import json
 
 # Task 1: Test the Company class — import from day7

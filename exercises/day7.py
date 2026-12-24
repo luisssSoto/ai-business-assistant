@@ -24,7 +24,7 @@ class Company:
         }
 
 # Task 2: Load your real data
-with open("companies.json", "r") as companies:
+with open("data/companies.json", "r") as companies:
     loaded_companies = json.load(companies)
 
 companies = []

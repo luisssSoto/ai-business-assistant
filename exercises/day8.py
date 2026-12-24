@@ -1,5 +1,5 @@
 # Task 1: A safe loader function
-from day7 import Company
+from exercises.day7 import Company
 import json
 
 def load_companies(path) -> list[Company]:

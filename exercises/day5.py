@@ -35,5 +35,5 @@ companies = []
 for name in name_companies:
     companies.append(get_github_company(name))
 
-with open("github_companies.json", "w") as github_companies:
+with open("data/github_companies.json", "w") as github_companies:
     json.dump(companies, github_companies, indent=2)

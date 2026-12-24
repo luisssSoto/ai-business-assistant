@@ -1,4 +1,4 @@
-from day1 import companies as companies_names
+from exercises.day1 import companies as companies_names
 from random import randint
 
 companies = []

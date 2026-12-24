@@ -13,4 +13,11 @@ and ask questions. The AI answers with citations.
 Python, FastAPI, PostgreSQL, React, TypeScript, Docker
 
 ## Status
-Day 1: project started.
+Days 1–10 complete: Python foundations — JSON, CSV/Pandas, APIs,
+SQLite, classes, error handling, and pytest (6 tests passing).
+Next: FastAPI backend (Days 11–20).
+
+## How to run
+pip install -r requirements.txt
+pytest -v
+python -m exercises.day7

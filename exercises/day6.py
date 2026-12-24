@@ -2,10 +2,10 @@ import sqlite3, json
 
 # Task 1: Create the database
 
-conn = sqlite3.connect("companies.db")
+conn = sqlite3.connect("data/companies.db")
 cursor = conn.cursor()
 
-with open("companies.json", "r") as companies_json:
+with open("data/companies.json", "r") as companies_json:
     companies = json.load(companies_json)
 
 cursor.execute("""
