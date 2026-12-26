@@ -23,5 +23,10 @@
     "name": "Apple",
     "industry": "Technology",
     "employees": 383659
+  },
+  {
+    "name": "Netflix",
+    "industry": "Streaming",
+    "employees": 13000
   }
 ]
