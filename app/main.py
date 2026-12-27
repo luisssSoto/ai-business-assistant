@@ -48,6 +48,11 @@ class CompanyCreate(BaseModel):
     industry: str = Field(min_length=1)
     employees: int = Field(gt=0)
 
+# Task 1: The update model (Day 14)
+class CompanyUpdate(BaseModel):
+    industry: str | None = Field(default=None, min_length=1)
+    employees: int | None = Field(default=None, gt=0)
+
 # Task 2: The POST endpoint 
 @app.post("/companies", status_code=201)
 def create_company(new_company: CompanyCreate):
@@ -69,7 +74,7 @@ def create_company(new_company: CompanyCreate):
         json.dump(new_list_companies, companies_data, indent=2)
     return new_list_companies[-1]
 
-# Task 3: Test in /docs
+# Task 3: Test in /docs (Day 12)
 # Run uvicorn app.main:app --reload, open http://127.0.0.1:8000/docs, open POST /companies, click on "Try it out", 
 # Four cases:
 # Valid: {"name": "Netflix", "industry": "Streaming", "employees": 13000} → 201, and then 
@@ -77,3 +82,37 @@ def create_company(new_company: CompanyCreate):
 # Duplicate: same body but "name": "IBM" → 409
 # Tricky: "employees": -5 → 422, rejected by Pydantic before your code
 # Missing industry → 422
+
+@app.patch("/companies/{name}")
+def update_company(name: str, update: CompanyUpdate):
+    changes = update.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(status_code=422, detail="No changes provided")
+    if any(value is None for value in changes.values()):
+        raise HTTPException(status_code=422, detail="Fields cannot be null")
+    if "industry" in changes:
+        changes["industry"] = changes["industry"].strip()
+        if changes["industry"] == "":
+            raise HTTPException(status_code=422, detail="Industry cannot be empty")
+    loaded_companies = load_companies("data/companies.json")
+    found_company = None
+    for company in loaded_companies:
+        if company.name.lower() == name.strip().lower():
+            found_company = company
+            for field, value in changes.items():
+                setattr(found_company, field, value)
+            updated_list_companies = []
+            for company in loaded_companies:
+                updated_list_companies.append(company.to_dict())
+            with open("data/companies.json", "w") as modified_companies:
+                json.dump(updated_list_companies, modified_companies, indent=2)
+            return found_company.to_dict()
+    raise HTTPException(status_code=404, detail="Company not found.")
+
+# Task 3: Test in /docs (Day 14)
+# PATCH /companies/netflix with {"employees": 14000} → 200, Netflix now has 14000 employees 
+# and industry is still Streaming. Only one field changed
+# GET /companies/netflix → confirms 14000 was saved to the file
+# PATCH /companies/unknown with {"employees": 100} → 404
+# Tricky: PATCH /companies/netflix with {} → 422 No changes provided
+# PATCH with {"employees": -5} → 422 from Pydantic
