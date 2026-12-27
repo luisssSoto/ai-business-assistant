@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from exercises.day8 import load_companies
 from pydantic import BaseModel, Field
 from exercises.day7 import Company
@@ -12,14 +12,21 @@ def root():
     return {"message": "AI Business Assistant API", "status": "ok"}
 
 # Task 1: Two endpoints in app/main.py
+
+# Task 1: Add the parameters (Day 13)
+# Task 2: Apply the filters (Day 13)
+# Task 3: Test (Day 13)
+# /companies?industry=technology → 3: IBM, Microsoft, Apple. Lowercase input, capital stored value
 @app.get("/companies")
-def get_companies():
+def get_companies(industry: str | None = None, min_employees: int | None = Query(default=None, ge=0)):
     '''Return a list of all the companies in the JSON file'''
     loaded_companies = load_companies("data/companies.json")
-    companies = []
-    for company in loaded_companies:
-        companies.append(company.to_dict())
-    return companies
+    filtered_companies = loaded_companies
+    if industry is not None:
+        filtered_companies = [company for company in filtered_companies if company.industry.lower() == industry.strip().lower()]
+    if min_employees is not None:
+        filtered_companies = [company for company in filtered_companies if company.employees >= min_employees]
+    return [company.to_dict() for company in filtered_companies]
 
 # GET /companies/{name} — find one company by name, ignoring capital letters. 
 # If not found, raise HTTPException(status_code=404, detail="Company not found")
@@ -41,9 +48,10 @@ class CompanyCreate(BaseModel):
     industry: str = Field(min_length=1)
     employees: int = Field(gt=0)
 
-# Task 2: The POST endpoint
+# Task 2: The POST endpoint 
 @app.post("/companies", status_code=201)
 def create_company(new_company: CompanyCreate):
+    '''Create a company and add it to the list of all the companies in the JSON file'''
     name = new_company.name.strip()
     industry = new_company.industry.strip()
     employees = new_company.employees
