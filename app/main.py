@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Response
 from exercises.day8 import load_companies
 from pydantic import BaseModel, Field
 from exercises.day7 import Company
@@ -85,6 +85,7 @@ def create_company(new_company: CompanyCreate):
 
 @app.patch("/companies/{name}")
 def update_company(name: str, update: CompanyUpdate):
+    '''Update industry and employees properties of a company'''
     changes = update.model_dump(exclude_unset=True)
     if not changes:
         raise HTTPException(status_code=422, detail="No changes provided")
@@ -116,3 +117,24 @@ def update_company(name: str, update: CompanyUpdate):
 # PATCH /companies/unknown with {"employees": 100} → 404
 # Tricky: PATCH /companies/netflix with {} → 422 No changes provided
 # PATCH with {"employees": -5} → 422 from Pydantic
+
+# Task 1: The DELETE endpoint (Day 15)
+@app.delete("/companies/{name}", status_code=204)
+def delete_company(name: str):
+    '''Delete a company'''
+    loaded_companies = load_companies("data/companies.json")
+    filtered_companies = [company.to_dict() for company in loaded_companies if company.name.lower() != name.strip().lower()]
+    if len(filtered_companies) == len(loaded_companies):
+        raise HTTPException(status_code=404, detail="Company not found")
+    with open("data/companies.json", "w") as modified_companies:
+        json.dump(filtered_companies, modified_companies, indent=2)
+    return Response(status_code=204)
+
+# Task 2: Test safely in /docs (Day 15)
+# POST /companies with {"name": "Temp Company", "industry": "Testing", "employees": 10} → 201. 
+# DELETE /companies/temp company → 204, empty response. 
+# Small letters on purpose: the match must ignore capitals
+
+    
+        
+    
