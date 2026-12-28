@@ -91,6 +91,7 @@ rpds-py==2026.9.1
 Send2Trash==2.2.0
 six==1.17.0
 soupsieve==4.1.6
+SQLAlchemy==2.1.10
 stack-data==0.6.3
 starlette==1.11.2
 terminado==0.19.0
