@@ -39,9 +39,10 @@ class CompanyRecord(Base):
 # init_db(): create the tables, then seed them from data/companies.json using your
 # load_companies — only if the table is empty.
 # Tricky case: running init_db() twice must not duplicate the 6 companies or crash
-# on the unique name.
+# on the unique name. (Day 16)
 
 def init_db():
+    '''Create a table and feed the table from .JSON file'''
     Base.metadata.create_all(engine)
     with session_local.begin() as session:
         existing = session.scalar(select(func.count()).select_from(CompanyRecord))
@@ -53,19 +54,27 @@ def init_db():
                 new_company.industry = company.industry
                 new_company.employees = company.employees
                 session.add(new_company)
-        
-# list_companies_db(): return all companies as dictionaries, ordered by id.
-def list_companies_db():
+
+# Start: stmt = select(CompanyRecord)
+# If industry is not None: stmt = stmt.where(func.lower(CompanyRecord.industry) == industry.strip().lower())
+# If min_employees is not None: stmt = stmt.where(CompanyRecord.employees >= min_employees)
+# Finish: order by id, execute, return dictionaries.
+def list_companies_db(industry=None, min_employees=None):
+    '''Return all companies as dictionaries, ordered by id'''
+    stmt = select(CompanyRecord)
+    if industry is not None:
+        stmt = stmt.where(func.lower(CompanyRecord.industry) == industry.strip().lower())
+    if min_employees is not None:
+        stmt = stmt.where(CompanyRecord.employees >= min_employees)
     with session_local.begin() as session:
-        companies = session.scalars(select(CompanyRecord).order_by(CompanyRecord.id))
+        companies = session.scalars(stmt.order_by(CompanyRecord.id))
         companies_list = []
         for company in companies:
             companies_list.append(company.to_dict())
         return companies_list
 
-# get_company_db(name): return one company dictionary or None, matching the name ignoring capital letters and spaces. 
-# Hint: func.lower(CompanyRecord.name) == name.strip().lower().
 def get_company_db(name):
+    '''Return one company dictionary or None by matching the name'''
     with session_local.begin() as session:
         company = session.scalar(select(CompanyRecord).where(func.lower(CompanyRecord.name) == name.strip().lower()))
         if company is None:

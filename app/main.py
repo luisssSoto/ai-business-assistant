@@ -3,44 +3,33 @@ from exercises.day8 import load_companies
 from pydantic import BaseModel, Field
 from exercises.day7 import Company
 import json
+from app.database import init_db, list_companies_db, get_company_db
+from contextlib import asynccontextmanager
 
-app = FastAPI(title="AI Business Assistant")
+@asynccontextmanager
+async def lifespan(app):
+    init_db()
+    yield 
+
+app = FastAPI(title="AI Business Assistant", lifespan=lifespan)
 
 @app.get("/")
 def root():
     '''Return a home page'''
     return {"message": "AI Business Assistant API", "status": "ok"}
 
-# Task 1: Two endpoints in app/main.py
-
-# Task 1: Add the parameters (Day 13)
-# Task 2: Apply the filters (Day 13)
-# Task 3: Test (Day 13)
-# /companies?industry=technology → 3: IBM, Microsoft, Apple. Lowercase input, capital stored value
 @app.get("/companies")
 def get_companies(industry: str | None = None, min_employees: int | None = Query(default=None, ge=0)):
-    '''Return a list of all the companies in the JSON file'''
-    loaded_companies = load_companies("data/companies.json")
-    filtered_companies = loaded_companies
-    if industry is not None:
-        filtered_companies = [company for company in filtered_companies if company.industry.lower() == industry.strip().lower()]
-    if min_employees is not None:
-        filtered_companies = [company for company in filtered_companies if company.employees >= min_employees]
-    return [company.to_dict() for company in filtered_companies]
+    '''Return a list of all the companies from the DB'''
+    return list_companies_db(industry, min_employees)
 
-# GET /companies/{name} — find one company by name, ignoring capital letters. 
-# If not found, raise HTTPException(status_code=404, detail="Company not found")
 @app.get("/companies/{name}")
 def get_company(name: str):
-    '''Return a company according to its name'''
-    loaded_companies = load_companies("data/companies.json")
-    for company in loaded_companies:
-        if company.name.lower() == name.strip().lower():
-            return company.to_dict()
-    raise HTTPException(status_code=404, detail="Company not found")
-
-# Task 2: Run it
-# uvicorn app.main:app --reload
+    '''Return a company according to its name from the DB'''
+    company = get_company_db(name)
+    if company is None:
+        raise HTTPException(status_code=404, detail="Company not found")
+    return company
 
 # Task 1: The Pydantic model
 class CompanyCreate(BaseModel):
