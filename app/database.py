@@ -1,11 +1,11 @@
 from sqlalchemy import create_engine, String, Integer, select, func
 from sqlalchemy.orm import sessionmaker, DeclarativeBase, mapped_column, Mapped
 from exercises.day8 import load_companies
+import os
 
-engine = create_engine(
-    "sqlite:///data/companies.db",
-    connect_args={"check_same_thread": False},
-)
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///data/companies.db")
+connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
+engine = create_engine(DATABASE_URL, connect_args=connect_args)
 
 session_local = sessionmaker(bind=engine)
 
