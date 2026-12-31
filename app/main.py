@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from app.database import init_db, list_companies_db, get_company_db, create_company_db, update_company_db, delete_company_db
 from contextlib import asynccontextmanager
+from app.ai import ask_ai
 
 @asynccontextmanager
 async def lifespan(app):
@@ -79,3 +80,13 @@ def delete_company(name: str):
     if not delete_company_db(name):
         raise HTTPException(status_code=404, detail="Company not found")
     return Response(status_code=204)
+
+class ChatRequest(BaseModel):
+    question: str = Field(min_length=1)
+
+@app.post("/chat")
+def chat(request: ChatRequest):
+    question = request.question.strip()
+    if question == "":
+        raise HTTPException(status_code=422, detail="Question cannot be empty")
+    return {"answer": ask_ai(question)}
