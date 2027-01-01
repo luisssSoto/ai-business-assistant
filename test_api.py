@@ -1,6 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 from app.main import app
+import app.main as main
+from app.ai import AIServiceError, SummaryResult
 
 @pytest.fixture(scope="module")
 def client():
@@ -72,3 +74,54 @@ def test_company_lifecycle(client):
     response = client.get("/companies/Pytest Company")
     assert response.status_code == 404
     assert response.json() == {'detail': "Company not found"}
+
+def test_chat_uses_fake_ai(client, monkeypatch):
+    received = {}
+    def fake_ask_ai(question):
+        received["question"] = question
+        return "Fake answer"
+    monkeypatch.setattr(main, "ask_ai", fake_ask_ai)
+    response = client.post("/chat", json={"question": "  What is IBM?  "})
+    assert response.status_code == 200
+    assert response.json() == {"answer": "Fake answer"}
+    assert received["question"] == "What is IBM?"
+
+def test_chat_empty_question(client, monkeypatch):
+    def fake_ask_ai(question):
+      raise AssertionError("AI must not be called")
+    monkeypatch.setattr(main, "ask_ai", fake_ask_ai)
+    response = client.post("/chat", json={"question": "  "})
+    assert response.status_code == 422
+    assert response.json() == {"detail": "Question cannot be empty"}
+
+def test_summarize_uses_fake_ai(client, monkeypatch):
+    def fake_summarize_text(text):
+        return SummaryResult(
+            summary="Sales grew.",
+            key_points=["Sales grew 10 percent."],
+            action_items=["Maria: Prepare the email."],
+            )
+    monkeypatch.setattr(main, "summarize_text", fake_summarize_text)
+    response = client.post("/summarize", json={"text": "data"})
+    assert response.status_code == 200
+    assert response.json() == {
+        "summary": "Sales grew.",
+        "key_points": ["Sales grew 10 percent."],
+        "action_items": ["Maria: Prepare the email."]
+    }
+
+def test_summarize_empty_text(client, monkeypatch):
+    def fake_summarize_text(text):
+        raise AssertionError("AI must not be called")
+    monkeypatch.setattr(main, "summarize_text", fake_summarize_text)
+    response = client.post("/summarize", json={"text": "    "})
+    assert response.status_code == 422
+    assert response.json() == {"detail": "Text cannot be empty"}
+
+def test_chat_ai_unavailable(client, monkeypatch):
+    def fake_ask_ai(question):
+        raise AIServiceError()
+    monkeypatch.setattr(main, "ask_ai", fake_ask_ai)
+    response = client.post("/chat", json={"question": "What are the top best countries to live"})
+    assert response.status_code == 503
+    assert response.json() == {"detail": "AI service unavailable"}
