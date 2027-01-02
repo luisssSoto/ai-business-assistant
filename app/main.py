@@ -1,5 +1,8 @@
 from fastapi import FastAPI, HTTPException, Query, Response
 from pydantic import BaseModel, Field
+from dotenv import load_dotenv
+load_dotenv()
+
 from app.database import init_db, list_companies_db, get_company_db, create_company_db, update_company_db, delete_company_db
 from contextlib import asynccontextmanager
 from app.ai import ask_ai, summarize_text, AIServiceError
