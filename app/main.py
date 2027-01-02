@@ -6,6 +6,7 @@ load_dotenv()
 from app.database import init_db, list_companies_db, get_company_db, create_company_db, update_company_db, delete_company_db
 from contextlib import asynccontextmanager
 from app.ai import ask_ai, summarize_text, AIServiceError
+from typing import Literal
 
 @asynccontextmanager
 async def lifespan(app):
@@ -84,19 +85,30 @@ def delete_company(name: str):
         raise HTTPException(status_code=404, detail="Company not found")
     return Response(status_code=204)
 
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=4000)
+
 class ChatRequest(BaseModel):
-    question: str = Field(min_length=1)
+    question: str = Field(min_length=1, max_length=4000)
+    history: list[ChatMessage] = Field(default_factory=list, max_length=20)
 
 class SummarizeRequest(BaseModel):
     text: str = Field(min_length=1, max_length=20000)
 
 @app.post("/chat")
 def chat(request: ChatRequest):
+    history = []
     question = request.question.strip()
+    for message in request.history:
+        content = message.content.strip()
+        if content == "":
+            raise HTTPException(status_code=422, detail="History content cannot be empty")
+        history.append({"role": message.role, "content": content})
     if question == "":
         raise HTTPException(status_code=422, detail="Question cannot be empty")
     try:
-        return {"answer": ask_ai(question)}
+        return {"answer": ask_ai(question, history)}
     except AIServiceError:
         raise HTTPException(status_code=503, detail="AI service unavailable")
 

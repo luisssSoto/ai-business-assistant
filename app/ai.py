@@ -7,13 +7,14 @@ class AIServiceError(Exception):
 
 MODEL = os.getenv("OPENAI_MODEL", "gpt-6-luna")
 
-def ask_ai(question: str) -> str:
+def ask_ai(question: str, history: list[dict]) -> str:
+    messages = history[-10:] + [{"role": "user", "content": question}]
     try:
         client = OpenAI()
         response = client.responses.create(
             model = MODEL, 
             instructions = "You are a helpful business assistant. Answer in simple, clear English.",
-            input = question
+            input = messages
             )
         return response.output_text
     except OpenAIError as error:
